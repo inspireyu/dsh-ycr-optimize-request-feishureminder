@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Feishu approval reminders",
+    "description": "Sends plain-text Feishu bot direct messages when a DSH approval is still pending at 5 and 60 seconds, and stops once it is decided. Read-only toward approvals; set recipientOpenId in the plugin config to enable delivery."
+  }
+}

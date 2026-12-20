@@ -1,0 +1,4 @@
+# Bundle patch: insert the Host-only Feishu approval reminder row.
+- insert:
+    - id: ycr-request-feishureminder
+      name: 'dsh-ycr-optimize-request-feishureminder'
