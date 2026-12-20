@@ -49,7 +49,7 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
 
 1. 把这个仓库放在固定目录，例如 `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`。本地目录安装会记录链接，装好后不要移动或删除该目录。
 2. 打开 DSH 的 **插件 → 添加插件**，在“包名或地址”中粘贴这个目录的绝对路径并安装。
-3. 本插件没有独立设置页。请在 **profile** 的 `cordis.patch.yml`（桌面版默认是 `~/.dsh/profiles/desktop/cordis.patch.yml`）中配置接收者；不要改本仓库的 `cordis.patch.yml`：
+3. **必须手动配置本机yml**。本插件没有独立设置页。请在 **profile** 的 `cordis.patch.yml`（桌面版默认是 `~/.dsh/profiles/desktop/cordis.patch.yml`）中配置接收者；**不要改本仓库的** `cordis.patch.yml`：
 
 ```yaml
 - id: ycr-request-feishureminder
@@ -60,7 +60,7 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
     larkCliPath: C:/Users/you/.dsh/profiles/desktop/node_modules/@larksuite/cli/bin/lark-cli.exe
 ```
 
-`recipientOpenId` 必填，是接收者本人的飞书 `open_id`（`ou_...`），不是群聊 id。请勿把真实的值提交到公开仓库。`larkCliPath` 可选，必须是绝对路径；省略时从 DSH 启动器提供的 `profileContext.dir` 定位当前 profile 内的 `@larksuite/cli`。
+`recipientOpenId` 必填，是**接收者本人的**飞书 `open_id`（`ou_...`），不是群聊 id。请勿把真实的值提交到公开仓库。`larkCliPath` 可选，必须是绝对路径；省略时从 DSH 启动器提供的 `profileContext.dir` 定位当前 profile 内的 `@larksuite/cli`。
 
 插件通过 `lark-cli im +messages-send --as bot --user-id ... --text ...` 发送，由本机已登录的 lark-cli 管理凭据；插件自身不读取、保存或记录 app secret、token。
 
@@ -100,7 +100,7 @@ Requires DSH `^0.3.0-rc.4` and a connected DSH Feishu plugin whose bot can direc
 
 1. Keep this repository in a stable folder such as `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`. A local DSH directory installation records a link, so moving or deleting the folder breaks the installed bundle.
 2. Open **Plugins → Add plugin**, paste the absolute directory path into **Package name or address**, and install it. The bundle is Host-only.
-3. The plugin has no settings page. Add this row to the **profile's** `cordis.patch.yml` (desktop default: `~/.dsh/profiles/desktop/cordis.patch.yml`), not this repository's bundle patch:
+3. **The local yml file must be configured manually.** The plugin has no settings page. Add this row to the **profile's** `cordis.patch.yml` (desktop default: `~/.dsh/profiles/desktop/cordis.patch.yml`), **not this repository's bundle patch**:
 
 ```yaml
 - id: ycr-request-feishureminder
@@ -111,7 +111,7 @@ Requires DSH `^0.3.0-rc.4` and a connected DSH Feishu plugin whose bot can direc
     larkCliPath: C:/Users/you/.dsh/profiles/desktop/node_modules/@larksuite/cli/bin/lark-cli.exe
 ```
 
-`recipientOpenId` is required and must be the recipient's user `open_id` (`ou_...`), not a group chat id. Do not publish a real value. `larkCliPath`, when present, must be absolute; when omitted it is resolved from the launcher-provided `profileContext.dir`. Delivery uses `lark-cli im +messages-send --as bot --user-id ... --text ...` with the credentials already managed by lark-cli; this plugin does not read, store, or log app secrets or tokens.
+`recipientOpenId` is required and must be the **recipient's user `open_id`** (`ou_...`), not a group chat id. Do not publish a real value. `larkCliPath`, when present, must be absolute; when omitted it is resolved from the launcher-provided `profileContext.dir`. Delivery uses `lark-cli im +messages-send --as bot --user-id ... --text ...` with the credentials already managed by lark-cli; this plugin does not read, store, or log app secrets or tokens.
 
 ### Limits
 
