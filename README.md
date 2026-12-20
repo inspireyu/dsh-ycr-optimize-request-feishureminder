@@ -8,12 +8,12 @@ DeepSeek Harness 的审批飞书提醒：审批一直未处理时，由飞书机
 
 ### 做什么
 
-Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / `approval/decided`），不进入 `approval/request` 应答链，也不改变审批策略、超时或结果。
-
 - 请求出现后 **5 秒**仍未决定：发送第一次飞书提醒。
 - 请求出现后 **60 秒**仍未决定：再发送一次；第二次不是从第一次消息起算。
 - 收到任意最终结果（允许、拒绝、取消或不可用）：立即取消尚未发送的提醒。
 - 每条提醒使用独立的幂等键；第一次发送失败只记日志，不会压掉 60 秒时的第二次尝试。
+
+Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / `approval/decided`），不进入 `approval/request` 应答链，也不改变审批策略、超时或结果。
 
 ### 提醒文案
 
@@ -81,12 +81,12 @@ npm test
 
 ## English
 
-A Host-only DeepSeek Harness plugin that sends at most two plain-text Feishu bot direct messages when an approval remains unresolved. It only observes committed `approval/asked` and `approval/decided` audit events; it never answers a request and never changes policy, timing, or outcomes.
-
 - **+5 seconds from the request:** first reminder if still undecided.
 - **+60 seconds from the request:** second reminder if still undecided.
 - **Any final outcome** (allowed, rejected, cancelled, or unavailable) removes that request and cancels its remaining reminder.
 - Each stage has its own idempotency key. A failed first delivery is logged and does not suppress the second attempt.
+
+A Host-only DeepSeek Harness plugin that sends at most two plain-text Feishu bot direct messages when an approval remains unresolved. It only observes committed `approval/asked` and `approval/decided` audit events; it never answers a request and never changes policy, timing, or outcomes.
 
 ### Message layout
 
