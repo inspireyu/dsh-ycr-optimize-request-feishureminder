@@ -47,7 +47,7 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
 
 要求 DSH `^0.3.0-rc.4`；DSH 的飞书插件已连接，且对应机器人能够给接收者发单聊。
 
-1. 把这个仓库放在固定目录，例如 `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`。本地目录安装会记录链接，装好后不要移动或删除该目录；日常运行不需要工作区目录存在。
+1. 把这个仓库放在固定目录，例如 `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`。本地目录安装会记录链接，装好后不要移动或删除该目录。
 2. 打开 DSH 的 **插件 → 添加插件**，在“包名或地址”中粘贴这个目录的绝对路径并安装。
 3. 本插件没有独立设置页。请在 **profile** 的 `cordis.patch.yml`（桌面版默认是 `~/.dsh/profiles/desktop/cordis.patch.yml`）中配置接收者；不要改本仓库的 `cordis.patch.yml`：
 
@@ -98,7 +98,7 @@ The exact Chinese wire text is shown in both stages in the Chinese section above
 
 Requires DSH `^0.3.0-rc.4` and a connected DSH Feishu plugin whose bot can direct-message the recipient.
 
-1. Keep this repository in a stable folder such as `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`. A local DSH directory installation records a link, so moving or deleting the folder breaks the installed bundle; normal operation does not need the original workspace directory.
+1. Keep this repository in a stable folder such as `~/.dsh/plugins/dsh-ycr-optimize-request-feishureminder`. A local DSH directory installation records a link, so moving or deleting the folder breaks the installed bundle.
 2. Open **Plugins → Add plugin**, paste the absolute directory path into **Package name or address**, and install it. The bundle is Host-only.
 3. The plugin has no settings page. Add this row to the **profile's** `cordis.patch.yml` (desktop default: `~/.dsh/profiles/desktop/cordis.patch.yml`), not this repository's bundle patch:
 
