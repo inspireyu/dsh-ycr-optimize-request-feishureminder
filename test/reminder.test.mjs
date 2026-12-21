@@ -62,7 +62,7 @@ test('a still-pending approval sends exactly once at 5s and once at 60s from ask
   clock.advanceTo(5_000); await flush()
   assert.equal(delivered.length, 1)
   assert.equal(delivered[0].stage, 'first')
-  assert.equal(delivered[0].approvalId, 'approval-1')
+  assert.equal(delivered[0].reminderId, 'approval-1')
   assert.equal(delivered[0].idempotencyKey, idempotencyKey('approval-1', 'first'))
   assert.equal(delivered[0].text, buildReminderText({ action: '提权运行 PowerShell 命令（完全访问权限）', session: '修复 Windows 构建脚本' }, 'first'))
 
@@ -77,6 +77,47 @@ test('a still-pending approval sends exactly once at 5s and once at 60s from ask
 
   clock.advanceTo(600_000); await flush()
   assert.equal(delivered.length, 2, 'no third reminder is ever sent')
+})
+
+test('start supports a custom second deadline/heading and a generic reminder id', async () => {
+  const { clock, delivered, controller } = harness()
+  const context = { action: '自动电脑操作请求“使用系统鼠标和键盘”', session: '自动填写表格' }
+  const options = { secondDelayMs: 20_000, secondHeading: '[DSH 待审批] 仍未处理，已等待约 20 秒：' }
+  assert.equal(controller.start('cua:generic', context, options), true)
+  assert.equal(controller.start('cua:generic', context, options), false, 'a duplicate start does not reset timers')
+  assert.deepEqual(clock.dueTimes(), [5_000, 20_000])
+
+  clock.advanceTo(5_000); await flush()
+  assert.equal(delivered.length, 1)
+  assert.equal(delivered[0].reminderId, 'cua:generic')
+  assert.equal(delivered[0].stage, 'first')
+  assert.match(delivered[0].text, /自动电脑操作请求“使用系统鼠标和键盘”；/u)
+  clock.advanceTo(19_999); await flush()
+  assert.equal(delivered.length, 1)
+  clock.advanceTo(20_000); await flush()
+  assert.equal(delivered.length, 2)
+  assert.equal(delivered[1].stage, 'second')
+  assert.equal(delivered[1].idempotencyKey, idempotencyKey('cua:generic', 'second', '20s'))
+  assert.match(delivered[1].text, /^\[DSH 待审批\] 仍未处理，已等待约 20 秒：/u)
+  controller.settle('cua:generic')
+  assert.equal(controller.pendingCount(), 0)
+  clock.advanceTo(120_000); await flush()
+  assert.equal(delivered.length, 2, 'no third reminder is ever sent')
+})
+
+test('settle cancels a generic reminder and invalid second delays are rejected', async () => {
+  const { clock, delivered, controller } = harness()
+  const context = { action: '自动电脑操作请求访问应用「记事本」', session: '修复文档' }
+  assert.throws(() => controller.start('bad-delay', context, { secondDelayMs: 0 }), /secondDelayMs/u)
+  assert.equal(controller.pendingCount(), 0)
+  assert.equal(controller.start('cua:stop', context), true)
+  clock.advanceTo(4_999)
+  controller.settle('cua:stop')
+  assert.equal(clock.tasks.size, 0)
+  assert.equal(controller.pendingCount(), 0)
+  clock.advanceTo(120_000); await flush()
+  assert.equal(delivered.length, 0)
+  controller.settle('missing')
 })
 
 test('all final outcomes before 5s cancel both reminders silently', async () => {
@@ -111,15 +152,15 @@ test('multiple approvals are tracked independently, including late decisions', a
   controller.onEvent({ id: 's2', header: { cwd: 'D:\\work\\second' } }, asked('b'))
   assert.deepEqual(clock.dueTimes(), [5_000, 6_000, 60_000, 61_000])
   clock.advanceTo(5_000); await flush()
-  assert.deepEqual(delivered.map(d => [d.approvalId, d.stage]), [['a', 'first']])
+  assert.deepEqual(delivered.map(d => [d.reminderId, d.stage]), [['a', 'first']])
   controller.onEvent(session, decided('a', 'rejected'))
   clock.advanceTo(6_000); await flush()
-  assert.deepEqual(delivered.map(d => [d.approvalId, d.stage]), [['a', 'first'], ['b', 'first']])
+  assert.deepEqual(delivered.map(d => [d.reminderId, d.stage]), [['a', 'first'], ['b', 'first']])
   assert.match(delivered[1].text, /会话：第二个会话。/u)
   clock.advanceTo(60_000); await flush()
   assert.equal(delivered.length, 2, 'a must not receive a second reminder after its decision')
   clock.advanceTo(61_000); await flush()
-  assert.deepEqual(delivered.map(d => [d.approvalId, d.stage]), [['a', 'first'], ['b', 'first'], ['b', 'second']])
+  assert.deepEqual(delivered.map(d => [d.reminderId, d.stage]), [['a', 'first'], ['b', 'first'], ['b', 'second']])
 })
 
 test('duplicate and unknown approval events do not duplicate timers, sends, or errors', async () => {
