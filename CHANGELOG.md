@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### 新增
+
+- 新增自动电脑操作授权提醒：识别 `cua-app-access` 和 `cua-system-input`，等待 5 秒和 20 秒时通过飞书机器人单聊提醒；以原样透传的 Host waterfall 观察者接入，不接管应答。
+- 提醒调度支持为不同来源设置独立的第二阶段时间与标题；普通工具审批仍为 5 秒和 60 秒。
+- 补充提醒文案、主题元数据、测试和文档。
+
+### Added
+
+- Computer Use approval reminders for `cua-app-access` and `cua-system-input` at 5 and 20 seconds, observed through a pass-through Host waterfall listener without answering requests.
+- Per-source second-reminder timing and heading; regular tool approvals remain at 5 and 60 seconds.
+- Updated copy, plugin metadata, tests, and documentation.
+
 ## [0.1.0] - 2026-12-20
 
 ### 新增

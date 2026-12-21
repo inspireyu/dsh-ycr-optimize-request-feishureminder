@@ -1,7 +1,7 @@
 {
   "name": "dsh-ycr-optimize-request-feishureminder",
-  "version": "0.1.0",
-  "description": "DeepSeek Harness Host plugin: send Feishu bot plain-text reminders for approvals still pending at 5s and 60s.",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness Host plugin: Feishu reminders for pending tool approvals at 5s/60s and Computer Use approvals at 5s/20s.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -36,6 +36,8 @@
     "dsh",
     "dsh-plugin",
     "approval",
+    "computer-use",
+    "cua",
     "reminder",
     "feishu",
     "lark",

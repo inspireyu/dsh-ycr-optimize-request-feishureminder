@@ -1,6 +1,6 @@
 # dsh-ycr-optimize-request-feishureminder
 
-DeepSeek Harness 的审批飞书提醒：审批一直未处理时，由飞书机器人最多给你发两条简短的单聊消息。
+DeepSeek Harness 的审批飞书提醒：工具审批或自动电脑操作授权一直未处理时，由飞书机器人最多给你发两条简短的单聊消息。
 
 **中文** | [English](#english)
 
@@ -8,12 +8,12 @@ DeepSeek Harness 的审批飞书提醒：审批一直未处理时，由飞书机
 
 ### 做什么
 
-- 请求出现后 **5 秒**仍未决定：发送第一次飞书提醒。
-- 请求出现后 **60 秒**仍未决定：再发送一次；第二次不是从第一次消息起算。
-- 收到任意最终结果（允许、拒绝、取消或不可用）：立即取消尚未发送的提醒。
-- 每条提醒使用独立的幂等键；第一次发送失败只记日志，不会压掉 60 秒时的第二次尝试。
+- 工具审批：请求出现后 **5 秒**仍未决定，发送第一次飞书提醒；**60 秒**仍未决定，再发送一次。
+- 自动电脑操作授权：请求出现后 **5 秒**仍未决定，发送第一次飞书提醒；**20 秒**仍未处理，再发送一次。
+- 收到允许、拒绝、取消、超时等最终结果：立即取消尚未发送的提醒。
+- 每条提醒使用独立的幂等键；第一次发送失败只记日志，不会压掉第二次尝试。
 
-Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / `approval/decided`），不进入 `approval/request` 应答链，也不改变审批策略、超时或结果。
+工具审批读取已提交的 `approval/asked` / `approval/decided` 审计事件。自动电脑操作授权只读观察 Host 的 `user-questions/request`，识别 `cua-app-access`（访问应用）和 `cua-system-input`（使用系统鼠标和键盘）；它调用 `next()` 原样交给现有界面并等待结果，不接管回答，也不改变审批策略或超时。
 
 ### 提醒文案
 
@@ -29,19 +29,9 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
 请回到 DSH 批准或拒绝。
 ```
 
-第二次（第 60 秒时）：
+第二次的正文和排版相同，只替换标题：工具审批使用 `[DSH 待审批] 仍未处理，已等待约 1 分钟：`，自动电脑操作授权使用 `[DSH 待审批] 仍未处理，已等待约 20 秒：`。
 
-```text
-[DSH 待审批] 仍未处理，已等待约 1 分钟：
-
-{动作摘要}；
-
-会话：{会话名}。
-
-请回到 DSH 批准或拒绝。
-```
-
-`{动作摘要}` 由工具名和沙箱提权模式生成（例如“提权运行 PowerShell 命令（完全访问权限）”）；不发送命令正文、参数或审批理由。`{会话名}` 优先取会话标题，其次取工作区目录名，最后退回“未命名会话”。
+`{动作摘要}` 对工具审批由工具名和沙箱提权模式生成（例如“提权运行 PowerShell 命令（完全访问权限）”）；对自动电脑操作为 `自动电脑操作请求访问应用「{应用名}」` 或 `自动电脑操作请求“使用系统鼠标和键盘”`，取不到应用名时退回“自动电脑操作请求访问一个应用”。不发送命令正文、参数或审批理由。`{会话名}` 优先取会话标题，其次取工作区目录名，最后退回“未命名会话”。
 
 ### 安装与配置
 
@@ -66,8 +56,9 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
 
 ### 边界
 
-- 只处理插件加载后新提交的实时审批，不回放历史；插件停用或重载时，尚未触发的定时提醒会被清除。
-- 不调用审批应答者、不代你批准，也不暂停或延长审批；消息只是提醒，仍需回到 DSH 操作。
+- 只处理插件加载后新到达的实时审批和自动电脑操作授权，不回放历史；插件停用或重载时，尚未触发的定时提醒会被清除。
+- 不接管工具审批或问答应答，不代你批准，也不暂停或延长审批或授权；消息只是提醒，仍需回到 DSH 操作。
+- 自动电脑操作授权仍按它自己的超时规则处理（桌面环境默认 30 秒）；提醒不改变超时。
 - DSH Host 需保持运行到截止时间；飞书机器人能否送达还取决于飞书侧权限和设置。
 - 每次 lark-cli 调用 30 秒超时；投递失败写入 DSH 日志，不自动重试。
 
@@ -77,22 +68,36 @@ Host-only 插件只读监听已提交的审批审计事件（`approval/asked` / 
 npm test
 ```
 
-零运行时依赖，使用 Node 内置测试运行器；CI 在 Node 20 与 22 上运行。`lib/message.js` 负责模板与摘要，`lib/reminder.js` 负责定时和取消，`lib/feishu.js` 封装 lark-cli，`cordis.patch.yml` 是 DSH bundle patch。
+零运行时依赖，使用 Node 内置测试运行器；CI 在 Node 20 与 22 上运行。`lib/message.js` 负责模板与摘要，`lib/cua.js` 识别自动电脑操作授权，`lib/reminder.js` 负责定时和取消，`lib/feishu.js` 封装 lark-cli，`cordis.patch.yml` 是 DSH bundle patch。
 
 ## English
 
-- **+5 seconds from the request:** first reminder if still undecided.
-- **+60 seconds from the request:** second reminder if still undecided.
-- **Any final outcome** (allowed, rejected, cancelled, or unavailable) removes that request and cancels its remaining reminder.
+A Host-only DeepSeek Harness plugin that sends at most two plain-text Feishu bot direct messages when an approval remains unresolved.
+
+- **Regular approvals:** first reminder at **5 seconds**, second at **60 seconds** from the request.
+- **Computer Use approvals:** first reminder at **5 seconds**, second at **20 seconds** from the request.
+- **Any final outcome** (allowed, rejected, cancelled, timed out, or unavailable) cancels any remaining reminders.
 - Each stage has its own idempotency key. A failed first delivery is logged and does not suppress the second attempt.
 
-A Host-only DeepSeek Harness plugin that sends at most two plain-text Feishu bot direct messages when an approval remains unresolved. It only observes committed `approval/asked` and `approval/decided` audit events; it never answers a request and never changes policy, timing, or outcomes.
+Regular approvals come from committed `approval/asked` / `approval/decided` audit events. Computer Use approvals are observed pass-through on the Host's `user-questions/request` waterfall: only `cua-app-access` and `cua-system-input` with `intent.kind === 'approval'` are recognized. The observer calls `next()` and returns its result unchanged; it never claims the answer or changes approval policy or timing.
 
 ### Message layout
 
-`{action}` is derived only from the tool name and, for sandbox escalation, the requested mode (for example “提权运行 PowerShell 命令（完全访问权限）”). Commands, arguments, and raw approval reasons are not sent. `{session}` uses the session title, then its workspace folder name, then “未命名会话”.
+The first reminder at 5 seconds uses this text:
 
-The exact Chinese wire text is shown in both stages in the Chinese section above. The first heading is `[DSH 待审批] 有操作等待你批准：`; the second is `[DSH 待审批] 仍未处理，已等待约 1 分钟：`. Both then contain the action, a blank line, the session line, and the link-free instruction to return to DSH.
+```text
+[DSH 待审批] 有操作等待你批准：
+
+{动作摘要}；
+
+会话：{会话名}。
+
+请回到 DSH 批准或拒绝。
+```
+
+The second reminder has the same body; its heading is `[DSH 待审批] 仍未处理，已等待约 1 分钟：` for regular approvals and `[DSH 待审批] 仍未处理，已等待约 20 秒：` for Computer Use approvals.
+
+For regular approvals, `{动作摘要}` is derived only from the tool name and, for sandbox escalation, the requested mode (for example “提权运行 PowerShell 命令（完全访问权限）”). For Computer Use it is `自动电脑操作请求访问应用「{应用名}」` or `自动电脑操作请求“使用系统鼠标和键盘”`; if the app name is unavailable it falls back to `自动电脑操作请求访问一个应用`. Commands, arguments, and raw approval reasons are not sent. `{会话名}` uses the session title, then its workspace folder name, then “未命名会话”.
 
 ### Install and configure
 
@@ -115,14 +120,15 @@ Requires DSH `^0.3.0-rc.4` and a connected DSH Feishu plugin whose bot can direc
 
 ### Limits
 
-- Only live approvals arriving after the plugin loads are considered; history is not replayed. Disabling or reloading drops pending timers.
-- It does not approve for you, pause, extend, or otherwise alter approval behavior.
+- Only live approvals and Computer Use requests arriving after the plugin loads are considered; history is not replayed. Disabling or reloading drops pending timers.
+- It does not answer for you, pause, extend, or otherwise alter approval or consent behavior.
+- Computer Use consents keep their own timeout (30 seconds by default in the desktop UI); reminders do not change it.
 - DSH Host must stay alive until the deadline, and delivery depends on Feishu bot availability and permissions.
 - Each lark-cli call has a 30-second timeout; delivery failures are logged and not retried.
 
 ### Development
 
-`npm test` runs the zero-dependency Node test suite. CI runs it on Node 20 and 22. `lib/message.js` owns templates and privacy-preserving summaries, `lib/reminder.js` owns scheduling and cancellation, and `lib/feishu.js` owns the lark-cli transport.
+`npm test` runs the zero-dependency Node test suite. CI runs it on Node 20 and 22. `lib/message.js` owns templates and privacy-preserving summaries, `lib/cua.js` recognizes Computer Use approvals, `lib/reminder.js` owns scheduling and cancellation, and `lib/feishu.js` owns the lark-cli transport.
 
 ## License
 
