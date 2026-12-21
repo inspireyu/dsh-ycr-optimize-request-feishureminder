@@ -76,6 +76,6 @@ test('idempotency keys are deterministic, stage-specific, and fit the 50-charact
   assert.notEqual(first, second)
   assert.ok(first.length <= 50 && second.length <= 50)
   assert.ok(!first.includes(id))
-  assert.throws(() => idempotencyKey('', 'first'), /approvalId/)
+  assert.throws(() => idempotencyKey('', 'first'), /reminderId/)
   assert.throws(() => idempotencyKey(id, 'other'), /stage/)
 })
