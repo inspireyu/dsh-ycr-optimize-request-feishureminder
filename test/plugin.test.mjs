@@ -85,7 +85,7 @@ test('apply wires approval events and a prepended CUA pass-through observer', as
     })
     assert.equal(nextCalls, 2)
     assert.equal(scheduledInsideNext, 2, 'next() runs before the observer schedules its timers')
-    assert.deepEqual(scheduled.slice(-2), [5_000, 20_000])
+    assert.deepEqual(scheduled.slice(-2), [5_000, 15_000])
     releaseNext(answer)
     assert.deepEqual(await pendingAnswer, answer)
     assert.deepEqual(cleared.slice(-2), [3, 4], 'settling the original request cancels both CUA timers')
@@ -96,7 +96,7 @@ test('apply wires approval events and a prepended CUA pass-through observer', as
       nextCalls++
       return new Promise((_resolve, reject) => { rejectNext = reject })
     })
-    assert.deepEqual(scheduled.slice(-2), [5_000, 20_000])
+    assert.deepEqual(scheduled.slice(-2), [5_000, 15_000])
     rejectNext(failure)
     await assert.rejects(rejectedAnswer, error => error === failure, 'the observer rethrows the original failure')
     assert.deepEqual(cleared.slice(-2), [5, 6])
@@ -107,7 +107,7 @@ test('apply wires approval events and a prepended CUA pass-through observer', as
       nextCalls++
       return new Promise(resolve => { releaseAborted = resolve })
     })
-    assert.deepEqual(scheduled.slice(-2), [5_000, 20_000])
+    assert.deepEqual(scheduled.slice(-2), [5_000, 15_000])
     abort.abort()
     assert.deepEqual(cleared.slice(-2), [7, 8], 'aborting the request cancels both timers even before next() settles')
     releaseAborted(answer)

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+### 变更
+
+- 自动电脑操作授权的第二次提醒由第 20 秒提前至第 15 秒；第一次仍为第 5 秒，普通工具审批仍为 5 秒和 60 秒。
+
+### Changed
+
+- Move the Computer Use second reminder from 20 seconds to 15 seconds; its first reminder stays at 5 seconds, and regular approvals remain at 5 and 60 seconds.
+
 ## [0.2.0] - 2026-12-21
 
 ### 新增

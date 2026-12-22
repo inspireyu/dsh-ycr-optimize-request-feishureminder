@@ -9,7 +9,7 @@ DeepSeek Harness 的审批飞书提醒：工具审批或自动电脑操作授权
 ### 做什么
 
 - 工具审批：请求出现后 **5 秒**仍未决定，发送第一次飞书提醒；**60 秒**仍未决定，再发送一次。
-- 自动电脑操作授权：请求出现后 **5 秒**仍未决定，发送第一次飞书提醒；**20 秒**仍未处理，再发送一次。
+- 自动电脑操作授权：请求出现后 **5 秒**仍未决定，发送第一次飞书提醒；**15 秒**仍未处理，再发送一次。
 - 收到允许、拒绝、取消、超时等最终结果：立即取消尚未发送的提醒。
 - 每条提醒使用独立的幂等键；第一次发送失败只记日志，不会压掉第二次尝试。
 
@@ -29,7 +29,7 @@ DeepSeek Harness 的审批飞书提醒：工具审批或自动电脑操作授权
 请回到 DSH 批准或拒绝。
 ```
 
-第二次的正文和排版相同，只替换标题：工具审批使用 `[DSH 待审批] 仍未处理，已等待约 1 分钟：`，自动电脑操作授权使用 `[DSH 待审批] 仍未处理，已等待约 20 秒：`。
+第二次的正文和排版相同，只替换标题：工具审批使用 `[DSH 待审批] 仍未处理，已等待约 1 分钟：`，自动电脑操作授权使用 `[DSH 待审批] 仍未处理，已等待约 15 秒：`。
 
 `{动作摘要}` 对工具审批由工具名和沙箱提权模式生成（例如“提权运行 PowerShell 命令（完全访问权限）”）；对自动电脑操作为 `自动电脑操作请求访问应用「{应用名}」` 或 `自动电脑操作请求“使用系统鼠标和键盘”`，取不到应用名时退回“自动电脑操作请求访问一个应用”。不发送命令正文、参数或审批理由。`{会话名}` 优先取会话标题，其次取工作区目录名，最后退回“未命名会话”。
 
@@ -75,7 +75,7 @@ npm test
 A Host-only DeepSeek Harness plugin that sends at most two plain-text Feishu bot direct messages when an approval remains unresolved.
 
 - **Regular approvals:** first reminder at **5 seconds**, second at **60 seconds** from the request.
-- **Computer Use approvals:** first reminder at **5 seconds**, second at **20 seconds** from the request.
+- **Computer Use approvals:** first reminder at **5 seconds**, second at **15 seconds** from the request.
 - **Any final outcome** (allowed, rejected, cancelled, timed out, or unavailable) cancels any remaining reminders.
 - Each stage has its own idempotency key. A failed first delivery is logged and does not suppress the second attempt.
 
@@ -95,7 +95,7 @@ The first reminder at 5 seconds uses this text:
 请回到 DSH 批准或拒绝。
 ```
 
-The second reminder has the same body; its heading is `[DSH 待审批] 仍未处理，已等待约 1 分钟：` for regular approvals and `[DSH 待审批] 仍未处理，已等待约 20 秒：` for Computer Use approvals.
+The second reminder has the same body; its heading is `[DSH 待审批] 仍未处理，已等待约 1 分钟：` for regular approvals and `[DSH 待审批] 仍未处理，已等待约 15 秒：` for Computer Use approvals.
 
 For regular approvals, `{动作摘要}` is derived only from the tool name and, for sandbox escalation, the requested mode (for example “提权运行 PowerShell 命令（完全访问权限）”). For Computer Use it is `自动电脑操作请求访问应用「{应用名}」` or `自动电脑操作请求“使用系统鼠标和键盘”`; if the app name is unavailable it falls back to `自动电脑操作请求访问一个应用`. Commands, arguments, and raw approval reasons are not sent. `{会话名}` uses the session title, then its workspace folder name, then “未命名会话”.
 

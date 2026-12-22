@@ -15,15 +15,15 @@ const approvalQuestion = (id, extra = {}) => ({
   ...extra,
 })
 
-test('system-input approval produces the agreed quoted action and 20-second second reminder', () => {
+test('system-input approval produces the agreed quoted action and 15-second second reminder', () => {
   const request = { questions: [approvalQuestion(CUA_SYSTEM_INPUT_ID)] }
   const context = describeCuaApproval(request, session, '自动填写表格')
   assert.deepEqual(context, {
     action: '自动电脑操作请求“使用系统鼠标和键盘”',
     session: '自动填写表格',
   })
-  assert.equal(CUA_SECOND_REMINDER_DELAY_MS, 20_000)
-  assert.equal(CUA_SECOND_REMINDER_HEADING, '[DSH 待审批] 仍未处理，已等待约 20 秒：')
+  assert.equal(CUA_SECOND_REMINDER_DELAY_MS, 15_000)
+  assert.equal(CUA_SECOND_REMINDER_HEADING, '[DSH 待审批] 仍未处理，已等待约 15 秒：')
   const texts = buildReminderTexts(context, { secondHeading: CUA_SECOND_REMINDER_HEADING })
   assert.equal(texts.first, [
     '[DSH 待审批] 有操作等待你批准：',
@@ -35,7 +35,7 @@ test('system-input approval produces the agreed quoted action and 20-second seco
     '请回到 DSH 批准或拒绝。',
   ].join('\n'))
   assert.equal(texts.second, [
-    '[DSH 待审批] 仍未处理，已等待约 20 秒：',
+    '[DSH 待审批] 仍未处理，已等待约 15 秒：',
     '',
     '自动电脑操作请求“使用系统鼠标和键盘”；',
     '',
@@ -43,8 +43,8 @@ test('system-input approval produces the agreed quoted action and 20-second seco
     '',
     '请回到 DSH 批准或拒绝。',
   ].join('\n'))
-  assert.equal(idempotencyKey('cua:example', 'second', '20s'), idempotencyKey('cua:example', 'second', '20s'))
-  assert.match(idempotencyKey('cua:example', 'second', '20s'), /:20s$/u)
+  assert.equal(idempotencyKey('cua:example', 'second', '15s'), idempotencyKey('cua:example', 'second', '15s'))
+  assert.match(idempotencyKey('cua:example', 'second', '15s'), /:15s$/u)
 })
 
 test('application access includes a clean, bounded app name', () => {

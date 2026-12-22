@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Feishu approval reminders",
-    "description": "Sends plain-text Feishu bot direct messages when a DSH tool approval is still pending at 5 and 60 seconds, or a Computer Use approval at 5 and 20 seconds; stops once decided or timed out. Observes requests without answering them; set recipientOpenId in the plugin config to enable delivery."
+    "description": "Sends plain-text Feishu bot direct messages when a DSH tool approval is still pending at 5 and 60 seconds, or a Computer Use approval at 5 and 15 seconds; stops once decided or timed out. Observes requests without answering them; set recipientOpenId in the plugin config to enable delivery."
   }
 }
